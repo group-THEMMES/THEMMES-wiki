@@ -1,0 +1,20 @@
+# Runs when a wiki page is created or edited, so that the GitHub app
+# in Slack (#a-groupwiki) can announce it. No secrets are needed.
+# Slack: /github subscribe group-THEMMES/THEMMES-wiki workflows:{event:"gollum"}
+name: Wiki update
+run-name: "Wiki updated: ${{ github.event.pages[0].title }} (by ${{ github.actor }})"
+
+on: gollum
+
+permissions: {}
+
+jobs:
+  list-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List updated pages
+        env:
+          PAGES: ${{ toJSON(github.event.pages) }}
+        run: |
+          echo "$PAGES" | jq -r '.[] | "- \(.title) (\(.action)): \(.html_url)"' | tee -a "$GITHUB_STEP_SUMMARY"
